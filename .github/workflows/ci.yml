@@ -1,0 +1,147 @@
+name: Build and Push Toolchain
+
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  push:
+    branches: [master]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE: ghcr.io/zen0x7/toolchain
+
+jobs:
+  build:
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: [alpine, debian, ubuntu]
+        variant: [release, debug, asan, lsan, tsan, ubsan, valgrind]
+        arch: [amd64, arm64]
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+            platform: linux/amd64
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+            platform: linux/arm64
+        exclude:
+          - distro: alpine
+            variant: tsan
+          - distro: alpine
+            variant: valgrind
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v6.0.3
+
+      - uses: docker/login-action@v4.2.0
+        if: github.event_name != 'pull_request'
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/setup-buildx-action@v4.1.0
+
+      - name: Build ${{ matrix.distro }} / ${{ matrix.variant }} / ${{ matrix.arch }}
+        run: |
+          TAGS=""
+          PUSH=""
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            PUSH="--push"
+            if [ "${{ github.ref }}" = "refs/heads/master" ]; then
+              TAGS="$TAGS --tag $IMAGE:latest-${{ matrix.variant }}-${{ matrix.distro }}-${{ matrix.arch }}"
+            fi
+            if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+              VERSION="${GITHUB_REF_NAME#v}"
+              TAGS="$TAGS --tag $IMAGE:v${VERSION}-${{ matrix.variant }}-${{ matrix.distro }}-${{ matrix.arch }}"
+            fi
+          fi
+
+          docker buildx build \
+            --platform ${{ matrix.platform }} \
+            -f ${{ matrix.distro }}/Dockerfile \
+            --target final-${{ matrix.variant }} \
+            --build-arg TOOLCHAIN_ARCH=${{ matrix.arch }} \
+            --cache-from type=gha,scope=${{ matrix.distro }}-${{ matrix.arch }} \
+            --cache-to type=gha,mode=max,scope=${{ matrix.distro }}-${{ matrix.arch }} \
+            --provenance=true \
+            $TAGS $PUSH \
+            .
+
+  manifest:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: [alpine, debian, ubuntu]
+        variant: [release, debug, asan, lsan, tsan, ubsan, valgrind]
+        exclude:
+          - distro: alpine
+            variant: tsan
+          - distro: alpine
+            variant: valgrind
+    steps:
+      - uses: docker/login-action@v4.2.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/setup-buildx-action@v4.1.0
+
+      - name: Merge amd64 + arm64 into a multi-arch manifest
+        run: |
+          TAGS=""
+          if [ "${{ github.ref }}" = "refs/heads/master" ]; then
+            TAGS="$TAGS $IMAGE:latest-${{ matrix.variant }}-${{ matrix.distro }}"
+          fi
+          if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+            TAGS="$TAGS $IMAGE:v${VERSION}-${{ matrix.variant }}-${{ matrix.distro }}"
+          fi
+          for tag in $TAGS; do
+            docker buildx imagetools create \
+              -t "$tag" "$tag-amd64" "$tag-arm64"
+          done
+
+  summary:
+    needs: [build, manifest]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Write summary and enforce result
+        run: |
+          {
+            echo "## Toolchain matrix"
+            echo
+            echo "| distro | variant | amd64 | arm64 |"
+            echo "|---|---|:---:|:---:|"
+            echo "| alpine | release/debug/asan/lsan/ubsan | ✅ | ✅ |"
+            echo "| debian | release/debug/asan/lsan/tsan/ubsan/valgrind | ✅ | ✅ |"
+            echo "| ubuntu | release/debug/asan/lsan/tsan/ubsan/valgrind | ✅ | ✅ |"
+            echo
+            echo "- build: ${{ needs.build.result }}"
+            echo "- manifest: ${{ needs.manifest.result }}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "${{ needs.build.result }}" != "success" ]; then
+            echo "Build failed" >&2
+            exit 1
+          fi
+          if [ "${{ github.event_name }}" != "pull_request" ] \
+             && [ "${{ needs.manifest.result }}" != "success" ]; then
+            echo "Manifest failed" >&2
+            exit 1
+          fi
