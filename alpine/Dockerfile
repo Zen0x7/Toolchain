@@ -15,6 +15,8 @@ RUN apk update && apk add --no-cache \
     alpine-sdk \
     clang \
     clang-extra-tools \
+    libasan \
+    libubsan \
     ccache \
     cmake \
     ninja \
