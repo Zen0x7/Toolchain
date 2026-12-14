@@ -114,8 +114,9 @@ docker build -f alpine/Dockerfile --target final-release \
 - **FlatBuffers 26 / fmt 12** pueden traer cambios de API; validar contra la
   suite de los consumidores tras el upgrade.
 - **Abseil + GCC + UBSan** falla en `hash_policy_traits.h` por `constexpr`. La capa
-  `deps-ubsan` ya fija `ABSEIL_NO_SANITIZE=1`: Abseil queda sin instrumentar
-  **de forma explícita y con warning**; RE2 sí se instrumenta.
+  `deps-ubsan` ya fija `ABSEIL_NO_SANITIZE=1`: Abseil y RE2 quedan sin instrumentar
+  **de forma explícita y con warning** (el `constexpr` está en los headers de
+  Abseil y RE2 los incluye). Boost, FlatBuffers, fmt y GoogleTest sí se instrumentan.
 - **EDG 7.0** es la última versión publicada (ahora open source en edgcpp.org).
   El tarball está vendorizado en `edgcpfe_7.0.tar.gz` y el build lo usa en vez de
   descargarlo de edg.com, que suele estar bloqueado desde CI.
