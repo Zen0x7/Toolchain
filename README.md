@@ -14,12 +14,12 @@ tag y no adivina flags.
 
 | Distro | Base | release | debug | asan | lsan | tsan | ubsan | valgrind |
 |---|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| Alpine | `alpine:3.25.0` | ✅ | ✅ | ⚠️ | ⚠️ | ❌ | ⚠️ | ❌ |
+| Alpine | `alpine:3.25.0` | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Debian | `debian:trixie-20261123` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Ubuntu | `ubuntu:resolute-20261123` (26.04 LTS) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
-⚠️ = best-effort: musl no da soporte completo a los interceptors de ASan/LSan y
-UBSan no está tan ejercitado. Para los releases finales usa siempre `release-alpine`.
+El release final de tus repos siempre se hace contra `release-alpine`; los
+checks de sanitizer corren en Debian/Ubuntu.
 
 ### Tags
 
@@ -106,9 +106,9 @@ docker build -f alpine/Dockerfile --target final-release \
   en los builds CMake (Abseil, RE2, FlatBuffers, fmt, GoogleTest).
 - **LSan no es un build separado**: vive dentro de la capa ASan. `asan` y `lsan`
   son la misma imagen con distinto `ASAN_OPTIONS`, así que no pagas otro rebuild.
-- **TSan y Valgrind no existen en Alpine** (musl); TSan tampoco en riscv64.
-  En Alpine arm64 el GCC separa los runtimes: `libasan` y `libubsan` se instalan
-  explícitamente (en amd64 vienen dentro de `gcc`).
+- **Alpine solo publica `release` y `debug`.** musl no provee los runtimes de
+  sanitizer (Alpine 3.25 no tiene paquetes `libasan`/`libubsan`, y en arm64 el GCC
+  no los incluye), así que asan/lsan/ubsan/tsan/valgrind quedan en glibc.
 - **CMake 4.5.1** rechaza `cmake_minimum_required(VERSION < 3.5)`. Si un repo
   consumidor es antiguo, actualízalo o fija CMake 3.31 en ese tag.
 - **FlatBuffers 26 / fmt 12** pueden traer cambios de API; validar contra la

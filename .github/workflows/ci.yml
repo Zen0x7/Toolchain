@@ -34,6 +34,12 @@ jobs:
             variant: tsan
           - distro: alpine
             variant: valgrind
+          - distro: alpine
+            variant: asan
+          - distro: alpine
+            variant: lsan
+          - distro: alpine
+            variant: ubsan
     permissions:
       contents: read
       packages: write
@@ -92,6 +98,12 @@ jobs:
             variant: tsan
           - distro: alpine
             variant: valgrind
+          - distro: alpine
+            variant: asan
+          - distro: alpine
+            variant: lsan
+          - distro: alpine
+            variant: ubsan
     steps:
       - uses: docker/login-action@v4.2.0
         with:
@@ -128,7 +140,7 @@ jobs:
             echo
             echo "| distro | variant | amd64 | arm64 |"
             echo "|---|---|:---:|:---:|"
-            echo "| alpine | release/debug/asan/lsan/ubsan | ✅ | ✅ |"
+            echo "| alpine | release/debug | ✅ | ✅ |"
             echo "| debian | release/debug/asan/lsan/tsan/ubsan/valgrind | ✅ | ✅ |"
             echo "| ubuntu | release/debug/asan/lsan/tsan/ubsan/valgrind | ✅ | ✅ |"
             echo

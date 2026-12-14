@@ -15,8 +15,6 @@ RUN apk update && apk add --no-cache \
     alpine-sdk \
     clang \
     clang-extra-tools \
-    libasan \
-    libubsan \
     ccache \
     cmake \
     ninja \
@@ -95,24 +93,8 @@ RUN cd /tmp && bash /tmp/scripts/build-fmt.sh
 RUN cd /tmp && bash /tmp/scripts/build-googletest.sh
 RUN cd /tmp && bash /tmp/scripts/build-re2.sh
 
-FROM sysdeps AS deps-asan
-ENV SANITIZER=asan BUILD_VARIANT=Debug
-RUN cd /tmp && bash /tmp/scripts/build-flatbuffers.sh
-RUN cd /tmp && bash /tmp/scripts/build-boost.sh
-RUN cd /tmp && bash /tmp/scripts/build-fmt.sh
-RUN cd /tmp && bash /tmp/scripts/build-googletest.sh
-RUN cd /tmp && bash /tmp/scripts/build-re2.sh
-
-FROM sysdeps AS deps-ubsan
-ENV SANITIZER=ubsan BUILD_VARIANT=Debug
-RUN cd /tmp && bash /tmp/scripts/build-flatbuffers.sh
-RUN cd /tmp && bash /tmp/scripts/build-boost.sh
-RUN cd /tmp && bash /tmp/scripts/build-fmt.sh
-RUN cd /tmp && bash /tmp/scripts/build-googletest.sh
-RUN cd /tmp && bash /tmp/scripts/build-re2.sh
-
 # --- Imágenes finales ------------------------------------------------------
-# Alpine no publica tsan ni valgrind (musl).
+# Alpine solo publica release/debug: musl no provee runtimes de sanitizer.
 
 FROM deps-release AS final-release
 ARG TOOLCHAIN_ARCH=amd64
@@ -132,36 +114,3 @@ ENV TOOLCHAIN_NAME=toolchain \
 COPY toolchain /opt/toolchain
 WORKDIR /src
 
-FROM deps-asan AS final-asan
-ARG TOOLCHAIN_ARCH=amd64
-ENV TOOLCHAIN_NAME=toolchain \
-    TOOLCHAIN_VARIANT=asan \
-    TOOLCHAIN_DISTRO=alpine \
-    TOOLCHAIN_ARCH=${TOOLCHAIN_ARCH} \
-    SAN_FLAGS="-fsanitize=address -fno-omit-frame-pointer -g -O1" \
-    ASAN_OPTIONS="detect_leaks=0:halt_on_error=1:abort_on_error=1"
-COPY toolchain /opt/toolchain
-WORKDIR /src
-
-FROM deps-asan AS final-lsan
-ARG TOOLCHAIN_ARCH=amd64
-ENV TOOLCHAIN_NAME=toolchain \
-    TOOLCHAIN_VARIANT=lsan \
-    TOOLCHAIN_DISTRO=alpine \
-    TOOLCHAIN_ARCH=${TOOLCHAIN_ARCH} \
-    SAN_FLAGS="-fsanitize=address -fno-omit-frame-pointer -g -O1" \
-    ASAN_OPTIONS="detect_leaks=1:halt_on_error=1:abort_on_error=1" \
-    LSAN_OPTIONS="print_suppressions=0"
-COPY toolchain /opt/toolchain
-WORKDIR /src
-
-FROM deps-ubsan AS final-ubsan
-ARG TOOLCHAIN_ARCH=amd64
-ENV TOOLCHAIN_NAME=toolchain \
-    TOOLCHAIN_VARIANT=ubsan \
-    TOOLCHAIN_DISTRO=alpine \
-    TOOLCHAIN_ARCH=${TOOLCHAIN_ARCH} \
-    SAN_FLAGS="-fsanitize=undefined -fno-omit-frame-pointer -g -O1" \
-    UBSAN_OPTIONS="halt_on_error=1:print_stacktrace=1"
-COPY toolchain /opt/toolchain
-WORKDIR /src

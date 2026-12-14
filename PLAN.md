@@ -52,9 +52,9 @@ distro para evitar skew de glibc.
 |---|:---:|:---:|
 | `release` | ✅ | ✅ |
 | `debug` | ✅ | ✅ |
-| `asan` | ✅ | ⚠️ |
-| `lsan` | ✅ | ⚠️ |
-| `ubsan` | ✅ | ⚠️ experimental |
+| `asan` | ✅ | ❌ |
+| `lsan` | ✅ | ❌ |
+| `ubsan` | ✅ | ❌ |
 | `tsan` | ✅ | ❌ |
 | `valgrind` | ✅ | ❌ |
 
@@ -116,8 +116,8 @@ sysdeps → deps-release, deps-debug, deps-asan, deps-tsan, deps-ubsan
           final-tsan, final-ubsan, final-valgrind
 ```
 
-Alpine solo define `deps-release`, `deps-debug`, `deps-asan`, `deps-ubsan` y sus
-finales correspondientes (sin `tsan`/`valgrind`). CI construye con `--target`.
+Alpine solo define `deps-release`, `deps-debug` y sus finales correspondientes:
+musl no tiene runtimes de sanitizer (ni paquetes `libasan`/`libubsan` en 3.25). CI construye con `--target`.
 
 ---
 
