@@ -55,6 +55,7 @@ RUN ln -sf /usr/share/zoneinfo/UTC /etc/localtime && echo "UTC" > /etc/timezone
 RUN gcc -print-search-dirs | sed -n 's/^libraries: =//p' | tr ':' '\n' \
     > /etc/ld.so.conf.d/gcc.conf && ldconfig
 
+COPY edgcpfe_7.0.tar.gz /tmp/edgcpfe_7.0.tar.gz
 COPY scripts/build-edg.sh /tmp/build-edg.sh
 COPY versions.env /tmp/versions.env
 

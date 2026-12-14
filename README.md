@@ -117,6 +117,8 @@ docker build -f alpine/Dockerfile --target final-release \
   Si pasa, reconstruir con `--build-arg ABSEIL_NO_SANITIZE=1` deja Abseil sin
   instrumentar **de forma explícita y con warning**; nunca silenciosa.
 - **EDG 7.0** es la última versión publicada (ahora open source en edgcpp.org).
+  El tarball está vendorizado en `edgcpfe_7.0.tar.gz` y el build lo usa en vez de
+  descargarlo de edg.com, que suele estar bloqueado desde CI.
 - **clang-format/clang-tidy/ccache** se toman de la distro; Clang 23.1.7 está
   disponible pero aún no se fija vía apt.llvm.org.
 

@@ -38,7 +38,22 @@ esac
 TMP_DIR=$(mktemp -d)
 trap 'rm -rf "$TMP_DIR"' EXIT
 
-if command -v curl >/dev/null 2>&1; then
+# El tarball puede venir incluido en el repo: edg.com suele estar bloqueado
+# desde runners de CI. Si existe local, no se descarga nada.
+EDG_TARBALL="${EDG_TARBALL:-}"
+if [ -z "$EDG_TARBALL" ]; then
+    for candidate in /tmp/edgcpfe_7.0.tar.gz /tmp/edgcpfe.tar.gz; do
+        if [ -f "$candidate" ]; then
+            EDG_TARBALL="$candidate"
+            break
+        fi
+    done
+fi
+
+if [ -n "$EDG_TARBALL" ]; then
+    echo "Using local EDG tarball: $EDG_TARBALL"
+    cp "$EDG_TARBALL" "$TMP_DIR/edgcpfe.tar.gz"
+elif command -v curl >/dev/null 2>&1; then
     curl -fsSL "$EDG_URL" -o "$TMP_DIR/edgcpfe.tar.gz"
 else
     wget -q "$EDG_URL" -O "$TMP_DIR/edgcpfe.tar.gz"
