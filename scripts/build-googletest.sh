@@ -37,6 +37,6 @@ if [ -n "$SAN_FLAGS" ]; then
 fi
 
 cmake -S . -B build "${CMAKE_ARGS[@]}"
-cmake --build build --target install --parallel 2
+cmake --build build --target install --parallel 4
 cd /
 rm -rf /tmp/googletest /tmp/googletest.zip

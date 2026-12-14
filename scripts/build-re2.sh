@@ -50,7 +50,7 @@ cmake -S . -B build \
     -DABSL_BUILD_TESTING=OFF \
     -DABSL_USE_GOOGLETEST_HEAD=OFF \
     "${CMAKE_EXTRA_ARGS[@]}"
-cmake --build build --target install --parallel 2
+cmake --build build --target install --parallel 4
 cd /
 rm -rf /tmp/abseil
 ldconfig 2>/dev/null || true
@@ -65,7 +65,7 @@ cmake -S . -B build \
     -DRE2_BUILD_TESTING=OFF \
     -DBUILD_SHARED_LIBS="$SHARED" \
     "${CMAKE_EXTRA_ARGS[@]}"
-cmake --build build --target install --parallel 2
+cmake --build build --target install --parallel 4
 cd /
 rm -rf /tmp/re2
 ldconfig 2>/dev/null || true

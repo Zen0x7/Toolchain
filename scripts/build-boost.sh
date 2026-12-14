@@ -35,19 +35,19 @@ if [ "$SANITIZER" != off ]; then
         variant=release debug-symbols=on link=shared runtime-link=shared \
         cxxflags="$SAN_CXX_FLAGS" \
         linkflags="$SAN_LINK_FLAGS" \
-        -j2
+        -j4
 elif [ "$BUILD_VARIANT" = Debug ]; then
     ./b2 install \
         $BOOST_LIBS \
         variant=debug debug-symbols=on link=shared runtime-link=shared \
-        -j2
+        -j4
 else
     # b2 compila link=static sin PIC por defecto; el flag explícito es necesario.
     ./b2 install \
         $BOOST_LIBS \
         variant=release debug-symbols=off link=static runtime-link=static optimization=speed \
         cxxflags=-fPIC \
-        -j2
+        -j4
 fi
 
 cd ..

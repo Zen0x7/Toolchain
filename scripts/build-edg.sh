@@ -8,7 +8,7 @@ EDG_PREFIX="${EDG_PREFIX:-/opt/edg}"
 BIN_DIR="${BIN_DIR:-/usr/local/bin}"
 CXX="${CXX:-g++}"
 CC="${CC:-gcc}"
-JOBS="${JOBS:-2}"
+JOBS="${JOBS:-4}"
 
 GXX_PATH=$(command -v "$CXX")
 GCC_PATH=$(command -v "$CC")

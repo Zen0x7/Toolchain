@@ -102,6 +102,8 @@ docker build -f alpine/Dockerfile --target final-release \
 
 ## Notas y límites
 
+- **Paralelismo:** los builds internos usan `-j4` en Boost/EDG y `--parallel 4`
+  en los builds CMake (Abseil, RE2, FlatBuffers, fmt, GoogleTest).
 - **LSan no es un build separado**: vive dentro de la capa ASan. `asan` y `lsan`
   son la misma imagen con distinto `ASAN_OPTIONS`, así que no pagas otro rebuild.
 - **TSan y Valgrind no existen en Alpine** (musl); TSan tampoco en riscv64.
