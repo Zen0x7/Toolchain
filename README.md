@@ -113,9 +113,9 @@ docker build -f alpine/Dockerfile --target final-release \
   consumidor es antiguo, actualízalo o fija CMake 3.31 en ese tag.
 - **FlatBuffers 26 / fmt 12** pueden traer cambios de API; validar contra la
   suite de los consumidores tras el upgrade.
-- **Abseil + GCC + UBSan** puede fallar en `hash_policy_traits.h` por `constexpr`.
-  Si pasa, reconstruir con `--build-arg ABSEIL_NO_SANITIZE=1` deja Abseil sin
-  instrumentar **de forma explícita y con warning**; nunca silenciosa.
+- **Abseil + GCC + UBSan** falla en `hash_policy_traits.h` por `constexpr`. La capa
+  `deps-ubsan` ya fija `ABSEIL_NO_SANITIZE=1`: Abseil queda sin instrumentar
+  **de forma explícita y con warning**; RE2 sí se instrumenta.
 - **EDG 7.0** es la última versión publicada (ahora open source en edgcpp.org).
   El tarball está vendorizado en `edgcpfe_7.0.tar.gz` y el build lo usa en vez de
   descargarlo de edg.com, que suele estar bloqueado desde CI.

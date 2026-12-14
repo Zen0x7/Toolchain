@@ -104,7 +104,9 @@ RUN cd /tmp && bash /tmp/scripts/build-re2.sh
 RUN ldconfig
 
 FROM sysdeps AS deps-ubsan
-ENV SANITIZER=ubsan BUILD_VARIANT=Debug
+# Abseil + GCC + UBSan rompe en hash_policy_traits.h (constexpr).
+# Excepción explícita: Abseil sin instrumentar; RE2 sí se instrumenta.
+ENV SANITIZER=ubsan BUILD_VARIANT=Debug ABSEIL_NO_SANITIZE=1
 RUN cd /tmp && bash /tmp/scripts/build-flatbuffers.sh
 RUN cd /tmp && bash /tmp/scripts/build-boost.sh
 RUN cd /tmp && bash /tmp/scripts/build-fmt.sh
