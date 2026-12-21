@@ -1,5 +1,5 @@
 # Alpine 3.25.0 — musl, enlazado estático. Versión sincronizada con versions.env.
-FROM alpine:3.25.0 AS sysdeps
+FROM alpine:3.25.1 AS sysdeps
 
 ENV BOOST_VERSION=1.93.0 \
     FLATBUFFERS_VERSION=v26.12.11 \
