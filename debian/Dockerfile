@@ -1,5 +1,5 @@
 # Debian trixie (glibc). Versión sincronizada con versions.env.
-FROM debian:trixie-20261123 AS sysdeps
+FROM debian:trixie-20261218 AS sysdeps
 
 ENV DEBIAN_FRONTEND=noninteractive \
     BOOST_VERSION=1.93.0 \
